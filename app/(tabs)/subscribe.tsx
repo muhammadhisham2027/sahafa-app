@@ -6,8 +6,9 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
-import { formatDistanceToNow, format } from "date-fns";
+import { format } from "date-fns";
 import { subscribe, fetchNewsletterArchive, type Article, type NewsletterIssue } from "../../lib/api";
+import { timeAgo } from "../../lib/dates";
 import { useTheme } from "../../lib/theme";
 import { regionColors } from "../../components/ArticleCard";
 
@@ -61,11 +62,14 @@ export default function NewsletterScreen() {
   const sections: { key: string; title?: string; data: any[] }[] = [
     { key: "form", data: [null] },
     { key: "invite", data: [null] },
-    ...(issues.map((issue) => ({
-      key: issue.date,
-      title: format(new Date(issue.date), "MMMM d, yyyy"),
-      data: issue.articles,
-    }))),
+    ...(issues.map((issue) => {
+      const d = new Date(issue.date);
+      return {
+        key: issue.date,
+        title: isNaN(d.getTime()) ? issue.date : format(d, "MMMM d, yyyy"),
+        data: issue.articles,
+      };
+    })),
   ];
 
   const renderItem = ({ item, section }: { item: any; section: any }) => {
@@ -148,7 +152,7 @@ export default function NewsletterScreen() {
         <View style={styles.archiveBody}>
           <Text style={[styles.archiveTitle, { color: t.text }]} numberOfLines={2}>{article.title}</Text>
           <Text style={[styles.archiveMeta, { color: t.textMuted }]}>
-            {article.source_name} · {formatDistanceToNow(new Date(article.published_at), { addSuffix: true })}
+            {article.source_name} · {timeAgo(article.published_at)}
           </Text>
         </View>
       </TouchableOpacity>
