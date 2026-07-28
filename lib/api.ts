@@ -1,4 +1,7 @@
-const API_URL = process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:3000";
+// Default to the production API so release builds work even when
+// EXPO_PUBLIC_API_URL isn't set at build time. Override it locally
+// (e.g. EXPO_PUBLIC_API_URL=http://localhost:3000) for development.
+const API_URL = process.env.EXPO_PUBLIC_API_URL ?? "https://sahafa-api-eight.vercel.app";
 
 export type Article = {
   id: string;
