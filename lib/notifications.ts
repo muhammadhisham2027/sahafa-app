@@ -3,7 +3,6 @@ import { Platform } from "react-native";
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
-    shouldShowAlert: true,
     shouldPlaySound: false,
     shouldSetBadge: false,
     shouldShowBanner: true,
@@ -42,12 +41,13 @@ export async function scheduleDailyDigest(): Promise<void> {
       title: "Your tech digest is ready 📰",
       body: "See what's happening in tech today",
       data: { screen: "feed" },
-      ...(Platform.OS === "android" ? { channelId: "daily-digest" } : {}),
     },
     trigger: {
       type: Notifications.SchedulableTriggerInputTypes.DAILY,
       hour: 8,
       minute: 0,
+      // channelId belongs on the trigger, not the content (SDK 56 API)
+      ...(Platform.OS === "android" ? { channelId: "daily-digest" } : {}),
     },
   });
 }
