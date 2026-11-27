@@ -4,8 +4,8 @@ import {
 } from "react-native";
 import * as Haptics from "expo-haptics";
 import { useRouter } from "expo-router";
-import { formatDistanceToNow } from "date-fns";
 import { type Article } from "../lib/api";
+import { timeAgo as formatTimeAgo } from "../lib/dates";
 import { useTheme, fonts } from "../lib/theme";
 import { addBookmark, removeBookmark, isBookmarked } from "../lib/bookmarks";
 import { markAsRead, isRead } from "../lib/history";
@@ -46,7 +46,7 @@ export default function ArticleCard({ article, onBookmarkChange, compact }: Prop
   const dark = useColorScheme() === "dark";
   const regionColor = regionColors[article.source_region] ?? "#007AFF";
   const catColor = categoryColors[article.category] ?? "#007AFF";
-  const timeAgo = formatDistanceToNow(new Date(article.published_at), { addSuffix: true });
+  const timeAgo = formatTimeAgo(article.published_at);
   const mins = readingMins(article.title, article.description);
   const [bookmarked, setBookmarked] = useState(false);
   const [read, setRead] = useState(false);

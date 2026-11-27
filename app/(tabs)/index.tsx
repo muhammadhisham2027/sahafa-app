@@ -42,6 +42,7 @@ export default function FeedScreen() {
   const [search, setSearch] = useState("");
   const [searchFocused, setSearchFocused] = useState(false);
   const [selectedSources, setSelectedSources] = useState<string[] | null>(null);
+  const [error, setError] = useState(false);
   const [offline, setOffline] = useState(false);
   const [cacheAge, setCacheAge] = useState(0);
   const lastActiveRef = useRef<number>(Date.now());
@@ -62,8 +63,8 @@ export default function FeedScreen() {
     }).catch(() => {});
   }, []);
 
-  const load = useCallback(async (reset = false) => {
-    const currentPage = reset ? 1 : page;
+  const load = useCallback(async (reset = false, pageOverride?: number) => {
+    const currentPage = reset ? 1 : (pageOverride ?? page);
     if (reset) { setLoading(true); setPage(1); }
     try {
       const { articles: data, total } = await fetchArticles({
@@ -74,9 +75,13 @@ export default function FeedScreen() {
       if (reset) {
         setArticles(data);
         setOffline(false);
+        setError(false);
         if (data.length > 0) saveCache(data, total ?? 0);
       } else {
-        setArticles((prev) => [...prev, ...data]);
+        setArticles((prev) => {
+          const seen = new Set(prev.map((a) => a.id));
+          return [...prev, ...data.filter((a) => !seen.has(a.id))];
+        });
       }
       setHasMore((currentPage * 30) < (total ?? 0));
     } catch {
@@ -86,7 +91,12 @@ export default function FeedScreen() {
           setArticles(cached.articles);
           setHasMore(false);
           setOffline(true);
+          setError(false);
           setCacheAge(cacheAgeMinutes(cached.timestamp));
+        } else {
+          setArticles([]);
+          setHasMore(false);
+          setError(true);
         }
       }
     }
@@ -130,7 +140,13 @@ export default function FeedScreen() {
   };
 
   const onRefresh = () => { setRefreshing(true); load(true); };
-  const onEndReached = () => { if (hasMore && !loading) { setPage((p) => p + 1); load(); } };
+  const onEndReached = () => {
+    if (hasMore && !loading && !refreshing) {
+      const next = page + 1;
+      setPage(next);
+      load(false, next);
+    }
+  };
 
   const filtered = search.trim()
     ? articles.filter((a) =>
@@ -295,11 +311,25 @@ export default function FeedScreen() {
           ListEmptyComponent={
             <View style={styles.empty}>
               <Text style={[styles.emptyTitle, { color: t.text, fontFamily: fonts.semibold }]}>
-                {search ? "No results" : "Nothing here"}
+                {search ? "No results" : error ? "Couldn't load articles" : "Nothing here"}
               </Text>
               <Text style={[styles.emptyHint, { color: t.textMuted, fontFamily: fonts.regular }]}>
-                {search ? "Try a different keyword" : "Pull down to refresh"}
+                {search
+                  ? "Try a different keyword"
+                  : error
+                    ? "Check your connection — the news service may be temporarily down"
+                    : "Pull down to refresh"}
               </Text>
+              {error && !search && (
+                <TouchableOpacity
+                  onPress={() => load(true)}
+                  style={[styles.retryBtn, { backgroundColor: t.text }]}
+                >
+                  <Text style={[styles.retryBtnText, { color: dark ? "#08080F" : "#FFFFFF", fontFamily: fonts.semibold }]}>
+                    Try again
+                  </Text>
+                </TouchableOpacity>
+              )}
             </View>
           }
           contentContainerStyle={{ paddingTop: 8, paddingBottom: 80 }}
@@ -377,4 +407,11 @@ const styles = StyleSheet.create({
   empty: { alignItems: "center", paddingTop: 80, paddingHorizontal: 32 },
   emptyTitle: { fontSize: 16, marginBottom: 6 },
   emptyHint: { fontSize: 13, textAlign: "center", lineHeight: 19 },
+  retryBtn: {
+    marginTop: 16,
+    paddingHorizontal: 24,
+    paddingVertical: 10,
+    borderRadius: 10,
+  },
+  retryBtnText: { fontSize: 14 },
 });

@@ -1,8 +1,9 @@
 import { useState, useMemo } from "react";
 import {
   Modal, View, Text, TextInput, TouchableOpacity,
-  FlatList, StyleSheet, SafeAreaView,
+  FlatList, StyleSheet,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { useTheme, fonts } from "../lib/theme";
 
 type Props = {
@@ -17,7 +18,7 @@ export default function CountryPicker({ visible, countries, selected, onSelect, 
   const t = useTheme();
   const [search, setSearch] = useState("");
 
-  const sorted = useMemo(() => ["All", ...countries.sort()], [countries]);
+  const sorted = useMemo(() => ["All", ...[...countries].sort()], [countries]);
 
   const filtered = useMemo(() =>
     search.trim()

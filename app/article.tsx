@@ -1,5 +1,6 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { View, StyleSheet, TouchableOpacity, Text, SafeAreaView, Share } from "react-native";
+import { View, StyleSheet, TouchableOpacity, Text, Share } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { WebView } from "react-native-webview";
 import { useTheme } from "../lib/theme";
 

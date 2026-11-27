@@ -1,5 +1,5 @@
 import { Tabs } from "expo-router";
-import { StyleSheet, View, useColorScheme } from "react-native";
+import { StyleSheet, useColorScheme } from "react-native";
 import { useTheme, fonts } from "../../lib/theme";
 
 export default function TabLayout() {
@@ -12,8 +12,8 @@ export default function TabLayout() {
         headerShown: false,
         tabBarActiveTintColor: t.text,
         tabBarInactiveTintColor: t.textMuted,
-        tabBarShowIcon: false,
-        tabBarIcon: () => <View />,
+        tabBarIcon: () => null,
+        tabBarIconStyle: { display: "none" },
         tabBarStyle: {
           borderTopColor: t.border,
           borderTopWidth: StyleSheet.hairlineWidth,

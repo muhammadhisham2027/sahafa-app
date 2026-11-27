@@ -38,18 +38,7 @@ export default function RootLayout() {
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: t.bg } }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="onboarding" />
-        <Stack.Screen
-          name="article"
-          options={{
-            headerShown: true,
-            headerTitle: "",
-            headerBackTitle: "Back",
-            presentation: "card",
-            headerStyle: { backgroundColor: t.surface },
-            headerTintColor: t.text,
-            headerShadowVisible: false,
-          }}
-        />
+        <Stack.Screen name="article" options={{ presentation: "card" }} />
       </Stack>
     </>
   );

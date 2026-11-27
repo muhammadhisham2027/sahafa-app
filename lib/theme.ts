@@ -7,7 +7,26 @@ export const fonts = {
   bold: "Inter_700Bold",
 };
 
-export const lightColors = {
+export type Theme = {
+  bg: string;
+  surface: string;
+  border: string;
+  borderStrong: string;
+  text: string;
+  textSecondary: string;
+  textMuted: string;
+  chip: string;
+  chipText: string;
+  chipActive: string;
+  chipActiveText: string;
+  bgSecondary: string;
+  bgCard: string;
+  placeholder: string;
+  shadow: string;
+  statusBar: "light" | "dark";
+};
+
+export const lightColors: Theme = {
   bg: "#F2F2F7",
   surface: "#FFFFFF",
   border: "rgba(0,0,0,0.07)",
@@ -23,10 +42,10 @@ export const lightColors = {
   bgCard: "#FFFFFF",
   placeholder: "#C7C7CC",
   shadow: "#000",
-  statusBar: "dark" as const,
+  statusBar: "dark",
 };
 
-export const darkColors: typeof lightColors = {
+export const darkColors: Theme = {
   bg: "#08080F",
   surface: "rgba(255,255,255,0.07)",
   border: "rgba(255,255,255,0.08)",
@@ -42,7 +61,7 @@ export const darkColors: typeof lightColors = {
   bgCard: "rgba(255,255,255,0.07)",
   placeholder: "#48484A",
   shadow: "#000",
-  statusBar: "light" as const,
+  statusBar: "light",
 };
 
 export function useTheme() {
